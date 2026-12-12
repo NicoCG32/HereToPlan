@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
+import { createPortal } from "react-dom";
 import type {
   ActividadDto,
   BloqueCalendarioDto,
@@ -134,6 +135,7 @@ export function PantallaCalendario({
     useState(false);
   const [errorAplicacion, setErrorAplicacion] = useState<string>();
   const panelRef = useRef<HTMLElement>(null);
+  const cerrarAvisoRef = useRef<HTMLButtonElement>(null);
   const claveErrorVisible =
     estado.tipo === "error" ? estado.mensaje : (errorAccion ?? "");
   useEnfoqueError(panelRef, claveErrorVisible);
@@ -167,9 +169,7 @@ export function PantallaCalendario({
     ) {
       destino.focus({ preventScroll: true });
     } else {
-      panelRef.current
-        ?.querySelector<HTMLButtonElement>('[aria-label="Cerrar aviso"]')
-        ?.focus({ preventScroll: true });
+      cerrarAvisoRef.current?.focus({ preventScroll: true });
     }
   }, [estado]);
 
@@ -294,6 +294,7 @@ export function PantallaCalendario({
   const cancelarEditor = () => {
     setDiaSeleccionado(undefined);
     setBloqueEditado(undefined);
+    setMensaje(undefined);
     devolverFocoEditor(diaSeleccionado ?? bloqueEditado?.fecha);
   };
 
@@ -781,6 +782,7 @@ export function PantallaCalendario({
       ? contextoAsignacion
       : undefined;
   const editorVisible = diaSeleccionado || bloqueEditado;
+  const mensajeVisible = editorVisible ? undefined : mensaje;
 
   return (
     <section
@@ -925,21 +927,27 @@ export function PantallaCalendario({
         />
       )}
 
-      {mensaje && (
-        <p
-          className="mensaje-exito mensaje-asignacion-calendario"
-          role="status"
-        >
-          {mensaje}
-          <button
-            type="button"
-            className="boton-texto"
-            aria-label="Cerrar aviso"
-            onClick={() => setMensaje(undefined)}
-          >
-            Cerrar
-          </button>
-        </p>
+      {editorVisible && mensaje && (
+        <p className="mensaje-exito mensaje-asignacion-calendario">{mensaje}</p>
+      )}
+      {createPortal(
+        <div className="mensaje-asignacion-calendario">
+          <span role="status" aria-atomic="true">
+            {mensajeVisible}
+          </span>
+          {mensajeVisible && (
+            <button
+              ref={cerrarAvisoRef}
+              type="button"
+              className="boton-texto"
+              aria-label="Cerrar aviso"
+              onClick={() => setMensaje(undefined)}
+            >
+              Cerrar
+            </button>
+          )}
+        </div>,
+        document.body,
       )}
       {errorAccion && (
         <p

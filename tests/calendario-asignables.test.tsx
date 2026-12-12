@@ -177,11 +177,12 @@ describe("asignables del calendario", () => {
     const origen = await screen.findByRole("button", {
       name: "Asignar Leer paper",
     });
+    const anuncio = screen.getByRole("status");
+    const confirmacion = "La actividad Leer paper fue asignada a 2026-07-21.";
+    expect(anuncio.textContent).toBe("");
     await usuario.click(origen);
     await usuario.click(screen.getByRole("button", { name: "Agregar bloque" }));
-    await screen.findByText(
-      "La actividad Leer paper fue asignada a 2026-07-21.",
-    );
+    await waitFor(() => expect(anuncio.textContent).toBe(confirmacion));
     await waitFor(() => {
       const destino = screen.getByRole("button", {
         name: "Asignar Leer paper",
@@ -189,6 +190,20 @@ describe("asignables del calendario", () => {
       expect(destino).not.toBe(origen);
       expect(document.activeElement).toBe(destino);
     });
+
+    const destino = screen.getByRole("button", { name: "Asignar Leer paper" });
+    await usuario.click(destino);
+    expect(anuncio.textContent).toBe("");
+    await usuario.click(screen.getByRole("button", { name: "Agregar bloque" }));
+    await waitFor(() => expect(anuncio.textContent).toBe(confirmacion));
+
+    await usuario.click(
+      screen.getByRole("button", { name: "Asignar Leer paper" }),
+    );
+    await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(anuncio.textContent).toBe("");
+    expect(entorno.asignarActividad).toHaveBeenCalledTimes(2);
   });
 
   it("distingue actividades, muestra sólo inventario disponible y abre cada comando", async () => {
