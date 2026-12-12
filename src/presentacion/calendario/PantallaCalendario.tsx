@@ -309,7 +309,9 @@ export function PantallaCalendario({
             `button[aria-label="Seleccionar día ${fecha}"]`,
           )
         : undefined;
-      (dia ?? selectorContextoRef.current)?.focus({ preventScroll: true });
+      const destino = dia ?? selectorContextoRef.current;
+      destino?.focus({ preventScroll: true });
+      destino?.scrollIntoView({ block: "center", inline: "nearest" });
     });
   };
 

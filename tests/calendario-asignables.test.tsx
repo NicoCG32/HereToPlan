@@ -15,6 +15,9 @@ import type {
 import { PantallaCalendario } from "../src/presentacion/calendario/PantallaCalendario";
 import type { ServiciosCalendario } from "../src/presentacion/calendario/ServiciosCalendario";
 import { comprobarAccesibilidad } from "./comprobarAccesibilidad";
+import { simularDesplazamiento } from "./simularDesplazamiento";
+
+simularDesplazamiento();
 
 afterEach(cleanup);
 
