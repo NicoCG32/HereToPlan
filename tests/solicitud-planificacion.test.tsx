@@ -7,6 +7,9 @@ import {
   inicializarAplicacion,
   obtenerServiciosCalendario,
 } from "../src/app/configurarAplicacion";
+import { simularDesplazamiento } from "./simularDesplazamiento";
+
+simularDesplazamiento();
 
 afterEach(() => {
   cleanup();
@@ -46,6 +49,11 @@ it("abre una solicitud una vez y recarga sin repetirla tras cancelar o guardar",
     expect(globalThis.location.hash).toBe("#/calendario?origen=crear"),
   );
   await usuario.click(screen.getByRole("button", { name: "Cancelar" }));
+  await waitFor(() =>
+    expect(document.activeElement).toBe(
+      screen.getByRole("button", { name: "Seleccionar día 2026-10-21" }),
+    ),
+  );
   primera.unmount();
 
   const trasCancelar = render(<App serviciosCalendario={servicios} />);
